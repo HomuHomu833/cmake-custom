@@ -235,10 +235,10 @@ if [ -d "$INSTALL_DIR/$CMAKE_VERSION-$TARGET" ]; then
     log "CMake/Ninja already built for $TARGET"; exit 0
 fi
 
-# Linux: link mimalloc into cmake and ninja in place of libc's malloc. musl's
+# Linux and BSD: link mimalloc into cmake and ninja in place of libc's malloc. musl's
 # takes a global lock.
 MIMALLOC_VERSION=2.2.4
-if [ "$PLATFORM" = linux ]; then
+if [ "$PLATFORM" = linux ] || [ "$PLATFORM" = bsd ]; then
     MI_SRC="$BUILD_DIR/mimalloc-$MIMALLOC_VERSION"
     [ -f "$MI_SRC/src/static.c" ] || fetch_unpack "https://github.com/microsoft/mimalloc/archive/refs/tags/v$MIMALLOC_VERSION.tar.gz" \
         "$BUILD_DIR/mimalloc.tar.gz" "$BUILD_DIR"
