@@ -235,6 +235,18 @@ if [ -d "$INSTALL_DIR/$CMAKE_VERSION-$TARGET" ]; then
     log "CMake/Ninja already built for $TARGET"; exit 0
 fi
 
+# Linux: link mimalloc into cmake and ninja in place of libc's malloc. musl's
+# takes a global lock.
+MIMALLOC_VERSION=2.2.4
+if [ "$PLATFORM" = linux ]; then
+    MI_SRC="$BUILD_DIR/mimalloc-$MIMALLOC_VERSION"
+    [ -f "$MI_SRC/src/static.c" ] || fetch_unpack "https://github.com/microsoft/mimalloc/archive/refs/tags/v$MIMALLOC_VERSION.tar.gz" \
+        "$BUILD_DIR/mimalloc.tar.gz" "$BUILD_DIR"
+    "$ZIG_CC" $ZIG_C_FLAGS -O2 -DNDEBUG -DMI_MALLOC_OVERRIDE -Wno-date-time -fno-sanitize=undefined -ftls-model=local-exec \
+        -I"$MI_SRC/include" -c "$MI_SRC/src/static.c" -o "$BUILD_DIR/mimalloc.o"
+    ZIG_LINKER_FLAGS="$ZIG_LINKER_FLAGS $BUILD_DIR/mimalloc.o"
+fi
+
 clone_repo() {
     local repo_url="$1" branch="$2" dir="$3"
     [ -d "$dir" ] || git clone --quiet --branch "$branch" --depth 1 "$repo_url" "$dir"
