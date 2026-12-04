@@ -238,7 +238,7 @@ fi
 # Linux and BSD: link mimalloc into cmake and ninja in place of libc's malloc. musl's
 # takes a global lock.
 MIMALLOC_VERSION=2.2.4
-if [ "$PLATFORM" = linux ] || [ "$PLATFORM" = bsd ]; then
+if { [ "$PLATFORM" = linux ] || [ "$PLATFORM" = bsd ]; } && [ "${TARGET%%-*}" != sparc64 ]; then
     MI_SRC="$BUILD_DIR/mimalloc-$MIMALLOC_VERSION"
     [ -f "$MI_SRC/src/static.c" ] || fetch_unpack "https://github.com/microsoft/mimalloc/archive/refs/tags/v$MIMALLOC_VERSION.tar.gz" \
         "$BUILD_DIR/mimalloc.tar.gz" "$BUILD_DIR"
